@@ -1,6 +1,7 @@
 import os
 import types
 import datetime
+from typing import Literal
 
 from pyre_prompt_toolkit import make_jedi_completer
 from pyre_bottom_toolbar import bottom_toolbar
@@ -36,8 +37,8 @@ def pyt(data: Data) -> None:
                 ev_except = e
             return False
 
-    byte_code_ev: types.CodeType|False = byte_code_compile(data.postfix, "eval")
-    byte_code_ex: types.CodeType|False = byte_code_compile(data.postfix, "exec")
+    byte_code_ev: types.CodeType|Literal[False] = byte_code_compile(data.postfix, "eval")
+    byte_code_ex: types.CodeType|Literal[False] = byte_code_compile(data.postfix, "exec")
     if byte_code_ev:
         try:
             pft(eval(byte_code_ev, data.repl_mode), data)
@@ -109,7 +110,7 @@ def editor(data: Data) -> None:
         data._pyt_plus_old_text = edit_session.prompt(
             line_num(0, 0, 0, data.settings["line_name_format"]),
             default=data._pyt_plus_old_text,
-            completer=make_jedi_completer(data) if (not "no_jedi" in data.argv) and not data.settings["completer"] else None,
+            completer=make_jedi_completer(data) if (not "no_jedi" in data.argv) and (data.settings["completer"]) else None,
             lexer=PygmentsLexer(data.lexer),
             style=data.pt_style,
             multiline=True,

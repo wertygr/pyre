@@ -12,7 +12,7 @@ from pyre_async import (
     async_stop,
     async_status,
 )
-from pyre_const import STUCK_AFTER, SETTINGS_FILE
+from pyre_const import STUCK_AFTER
 from pyre_core import (
     post,
     buffer,
@@ -133,7 +133,7 @@ def _async_command(data: Data) -> None:
 shell_commands_map = CommandMap({
     "clear": lambda _: os.system("cls") if os.name == "nt" else print("\033c", end=""),
     "exit": lambda _: sys.exit(0),
-    "settings_reload": lambda data: data.api["settings_load"](data, SETTINGS_FILE if data.argc < 3 else data.argv[2]),
+    "settings_reload": lambda data: data.api["settings_load"](data, data.settings_file if data.argc < 3 else data.argv[2]),
     "run": _run_script,
     "read_vf": _read_vf,
     "del_vf": _del_vf,
