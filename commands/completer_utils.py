@@ -1,5 +1,19 @@
+import builtins
+import keyword
 import linecache
 
+from pyre_core import Data
+
+_grammatical = {
+    **dict.fromkeys({name for name in dir(builtins) if name[0].islower()}),
+    **dict.fromkeys(keyword.kwlist),
+    **dict.fromkeys({e for e in dir(builtins) if "Error" in e or "Exception" in e})
+}
+def dynamics_completer(data: Data):
+    return {
+        **dict.fromkeys(data.repl_mode, None),
+        **_grammatical
+    }
 text_mapping_complete = ("copy", "silent")
 linecache_complete = lambda state: linecache.cache.keys()
 plugin_list_complete = lambda state: state.data.settings["plugin"].keys()

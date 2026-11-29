@@ -1,3 +1,5 @@
+from typing import Any, Iterable
+
 from prompt_toolkit.document import Document
 
 from pyre_core import Data, post
@@ -6,6 +8,12 @@ from pyre_pars_command import pars_command
 from prompt_toolkit.completion import Completer, Completion, PathCompleter
 
 class PathCompleterType: ...
+
+class PositionCompleterType:
+    def __init__(self, pos: set[int], body: Any) -> None:
+        self.pos = pos
+        self.body = body
+
 import pyre_core
 
 class CompleteState:
@@ -19,22 +27,80 @@ class CommandCompletion(Completer):
     def __init__(self, data: Data) -> None:
         self.data = data
         self.path_completer = PathCompleter()
+    def _resolve_node(self, node, arg_index, current_word, document, complete_event):
+        if node is None:
+            return
+
+        if isinstance(node, PositionCompleterType):
+            if arg_index in node.pos:
+                yield from self._resolve_node(
+                    node.body, arg_index, current_word, document, complete_event
+                )
+            return
+
+        if isinstance(node, PathCompleterType):
+            sub_doc = Document(text=current_word, cursor_position=len(current_word))
+            yield from self.path_completer.get_completions(sub_doc, complete_event)
+            return
+
+        if callable(node):
+            try:
+                res = node(CompleteState(self.data, document, complete_event, self.path_completer))
+            except Exception as e:
+                post(e, self.data)
+                return
+            yield from self._resolve_node(res, arg_index, current_word, document, complete_event)
+            return
+
+        if isinstance(node, dict):
+            candidates = node.keys()
+        elif isinstance(node, Iterable) and not isinstance(node, (str, bytes)):
+            candidates = node
+        else:
+            return
+
+        for item in candidates:
+            if isinstance(item, str):
+                if item.startswith(current_word):
+                    yield Completion(item, start_position=-len(current_word))
+            else:
+                yield from self._resolve_node(
+                    item, arg_index, current_word, document, complete_event
+                )
+
 
     def get_completions(self, document, complete_event):
-        text = document.text_before_cursor
-        commands = pars_command(self.data, False, text)
-        trailing_space = text.endswith((" ", "\n", "\t", "\v", "\a")) or text == ''
+        full_text = document.text
+        cursor = document.cursor_position
+        commands = pars_command(self.data, False, full_text)
 
-        if not commands or (trailing_space and (not(len(commands[-1])) if len(commands) else False)):
+        trailing_space = (cursor == 0) or full_text[cursor - 1].isspace()
+
+        active_cmd = None
+        for idx, cmd in enumerate(commands):
+            next_start = commands[idx + 1].start if idx + 1 < len(commands) else len(full_text)
+            if cmd.start <= cursor <= next_start:
+
+                between = full_text[cmd.end:cursor]
+                if "&&" not in between:
+                    active_cmd = cmd
+                break
+
+        if active_cmd is None:
             current_cmd = []
-            current_word = ''
+            current_word = ""
         else:
-            current_cmd = list(commands[-1])
+
+            prefix_commands = pars_command(self.data, False, full_text[active_cmd.start:cursor])
+            tokens_before_cursor = prefix_commands[-1].command if prefix_commands else []
 
             if trailing_space:
-                current_word = ''
+                current_cmd = tokens_before_cursor
+                current_word = ""
             else:
-                current_word = current_cmd.pop() if current_cmd else ''
+                current_word = tokens_before_cursor.pop() if tokens_before_cursor else ""
+                current_cmd = tokens_before_cursor
+
         node = pyre_core.completer_map
         for token in current_cmd:
             if isinstance(node, dict) and token in node:
@@ -44,28 +110,7 @@ class CommandCompletion(Completer):
                     return
                 break
 
-        if node is None:
-            return
+        arg_index = len(current_cmd)
+        yield from self._resolve_node(node, arg_index, current_word, document, complete_event)
 
-        if isinstance(node, dict):
-            candidates = node.keys()
-        elif isinstance(node, PathCompleterType):
-            sub_doc = Document(text=current_word, cursor_position=len(current_word))
-            yield from self.path_completer.get_completions(sub_doc, complete_event)
-            return
-        elif callable(node):
-            try:
-                candidates = node(CompleteState(self.data, document, complete_event, self.path_completer))
-            except Exception as e:
-                post(e, self.data)
-                return
 
-        elif isinstance(node, (list, tuple, set)):
-            candidates = node
-
-        else:
-            return
-
-        for item in candidates:
-            if isinstance(item, str) and item.startswith(current_word):
-                yield Completion(item, start_position=-len(current_word))

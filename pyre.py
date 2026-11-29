@@ -7,7 +7,6 @@ from pyre_core import (
     NOP,
     pft,
     post,
-    command_separators,
     register_repl_source,
     buffer,
     Data,
@@ -20,6 +19,7 @@ from pyre_core import (
 )
 from commands.shell_commands import shell_command
 from commands.source_code import source_code
+from commands.completer_utils import text_mapping_complete, dynamics_completer
 from commands.pyt import (
     pyt,
     pyt_pp,
@@ -41,7 +41,7 @@ from pyre_const import (
 from pyre_bindings import bindings
 from prompt_toolkit import PromptSession
 from prompt_toolkit.styles import Style
-
+from pyre_commands import PositionCompleterType
 #_________________________________________________________________________________________________
 
 from prompt_toolkit.history import FileHistory
@@ -59,15 +59,22 @@ def search_plugin(data: Data) -> None:
     post(e, data)
 
 dispatcher_commands = CommandMap({
-    "_pyt-eval_": pyt_eval,
+    "_pyt-eval_": (pyt_eval, lambda state: dynamics_completer(state.data)),
     "_pyt-exec_": pyt_exec,
     "_pyt++_": pyt_pp,
     "_pyt_": pyt,
     "_._": shell_command,
     "_sh_": sh,
-    "_?_": source_code,
+    "_?_": (
+        source_code,
+        (
+            lambda state: PositionCompleterType({1}, state.data.repl_mode.keys()),
+            PositionCompleterType({2}, ("code", "dis", "ast", "info", "closure", "signature", *text_mapping_complete)),
+        )
+    ),
+    "&&": NOP,
     "_#_": NOP,
-}, search_plugin)
+}, search_plugin, prefix=())
 
 def dispatcher(data: Data) -> None:
     data.postfix = " ".join(data.argv[1:])
@@ -112,7 +119,6 @@ def initialisation() -> Data:
         "settings_load": settings_load,
         "post": post,
         "pft": pft,
-        "command_separators": command_separators,
         "pars_command": pars_command,
         "dispatcher": dispatcher,
         "buffer": buffer,
@@ -157,7 +163,7 @@ def repl_cycle(data: Data) -> None:
                 bottom_toolbar=toolbar() if data.settings["bottom_toolbar"] else None,
             )
             for i in pars_command(data):
-                data.argv = i
+                data.argv = i.command
                 dispatcher(data)
         except (EOFError, KeyboardInterrupt):
             pass

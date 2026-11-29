@@ -183,21 +183,6 @@ def post(e: TracebackType|BaseException|str, data: Data, use_hook: bool = True) 
         hooks_dispatch(data, "post", {"err": str(e)})
     pft(e, data, use_hook=use_hook)
 
-def command_separators(command_arg: list[str], token: str = "_&_") -> list[list[str]]:
-    subarrays = []
-    current = []
-    for item in command_arg:
-        if item == token:
-            if current:
-                subarrays.append(current)
-                current = []
-        else:
-            current.append(item)
-
-    if current:
-        subarrays.append(current)
-    return subarrays
-
 def str_is_int(string: str) -> bool:
     if not string:
         return False
