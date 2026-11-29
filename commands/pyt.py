@@ -117,7 +117,7 @@ def editor(data: Data) -> None:
             prompt_continuation=lambda w, h, s: line_num(w, h, s, data.settings["line_name_format"]),
             vi_mode=data.settings["vi_mode"],
             mouse_support=data.settings["mouse_support"],
-            bottom_toolbar=toolbar() if data.settings["bottom_toolbar"] else None,
+            bottom_toolbar=toolbar if data.settings["bottom_toolbar"] else None,
         )
     except (KeyboardInterrupt, EOFError):
         data._pyt_plus_old_text = ""

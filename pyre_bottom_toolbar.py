@@ -4,8 +4,12 @@ from pyre_core import Data
 
 def bottom_toolbar(_: Data) -> str:
     app = get_app()
-    if app.editing_mode == EditingMode.VI:
-        vi_mode_name = str(app.vi_state.input_mode)
-        mode_str = vi_mode_name.split(".")[-1]
-        return mode_str
-    return ""
+    doc = app.current_buffer.document
+    left = f" {doc.cursor_position_row + 1}:{doc.cursor_position_col + 1}"
+    right = (
+        f"{str(app.vi_state.input_mode).split('.')[-1]} "
+        if app.editing_mode == EditingMode.VI
+        else ""
+    )
+    padding = max(1, app.output.get_size().columns - len(left) - len(right))
+    return f"{left}{' ' * padding}{right}"
