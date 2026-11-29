@@ -2,7 +2,7 @@ import builtins
 import keyword
 import linecache
 
-from pyre_core import Data
+from pyre_core import Data, post
 
 import jedi
 from prompt_toolkit.completion import(
@@ -66,7 +66,7 @@ def completer(data: Data):
     updated_base["_pyt-eval_"] = dynamics
     updated_base["_pyt_"]      = dynamics
     updated_base["_._"]["read_vf"] = dict.fromkeys(linecache.cache, None)
-    updated_base["_._"]["unload_plug"] = {i: None for i in data.settings["plugin"] if i in data.repl_mode}
+    updated_base["_._"]["unload_plug"] =dict.fromkeys(data.plugin_list, None)
 
     fallback_keys = data.repl_mode if isinstance(data.repl_mode, (list, tuple, set)) else []
     modes_and_dynamics = dict.fromkeys(fallback_keys, None)
@@ -86,7 +86,7 @@ def completer_5(data: Data) -> str:
         text = text + "".join(linecache.getlines(f_name)) + "\n"
     return text
 
-def jedi_completer(document, complete_event, data):
+def jedi_completer(document: Document, complete_event: CompleteEvent, data: Data):
     history_text = completer_5(data)
     current_text = document.text
 
@@ -106,7 +106,8 @@ def jedi_completer(document, complete_event, data):
                 display=comp.name,
                 display_meta=comp.type
             )
-    except:
+    except Exception as e:
+        post(e, data)
         return
 
 class JediCompleter(Completer):

@@ -4,6 +4,7 @@ import linecache
 from collections import deque
 from functools import partial
 
+from plugin_tools import PluginData
 from .shell_cmd.async_cmd import _async_command
 from .completer_utils import (
     text_mapping_complete,
@@ -15,7 +16,6 @@ from .completer_utils import (
 from pyre_commands import PathCompleterType
 from pyre_plug_load import unload_plugin, load_plugin
 
-from pyre_const import SETTINGS_FILE
 from pyre_core import (
     post,
     buffer,
@@ -88,7 +88,7 @@ shell_commands_map = CommandMap({
     "clear": lambda _: os.system("cls") if os.name == "nt" else print("\033c", end=""),
     "exit": lambda _: sys.exit(0),
     "settings_reload": (
-        lambda data: data.api["settings_load"](data, SETTINGS_FILE if data.argc < 3 else data.argv[2]),
+        lambda data: data.api["settings_load"](data, data.settings_file if data.argc < 3 else data.argv[2]),
         PathCompleterType(),
     ),
     "run": (_run_script, PathCompleterType()),
