@@ -4,8 +4,8 @@ import linecache
 from collections import deque
 from functools import partial
 
-
-from .shell_cmd.async_cmd import _async_command
+from .shell_cmd.async_cmd import async_command
+from .shell_cmd.buffer import buffer_command
 from .completer_utils import (
     text_mapping_complete,
     linecache_complete,
@@ -18,29 +18,12 @@ from pyre_plug_load import unload_plugin, load_plugin
 
 from pyre_core import (
     post,
-    buffer,
     Data,
-    pft,
     require_args,
     text_mapping,
     CommandMap
 )
 
-_write_modes = (lambda mode, data:
-    post(f"[shell_command::buffer_command[{mode}]]: not enough arguments", data) if data.argc < 4 else
-    buffer(data, mode, data.argv[3])
-)
-
-_buffer_commands_map = CommandMap({
-    "read": lambda data: pft(buffer(data, "read"), data, end=""),
-    "write": lambda data: _write_modes("write", data),
-    "write_add": lambda data: _write_modes("write_add",data),
-    "clean": lambda data: buffer(data,"write", "")
-})
-
-@require_args(3)
-def _buffer_command(data: Data) -> None:
-    _buffer_commands_map(data.argv[2], data,f"[shell_command::buffer_command]: unknown subcommand: {data.argv[2]}")
 @require_args(3)
 def _read_vf(data: Data) -> None:
     if not(data.argv[2] in linecache.cache):
@@ -104,7 +87,7 @@ shell_commands_map = CommandMap({
         lambda data: deque(map(partial(load_plugin, data), data.argv[2:]), maxlen=0),
         plugin_list_complete
     ),
-    "buffer": _buffer_command,
+    "buffer": buffer_command,
     "ls_vf": (
         lambda data: text_mapping("\n".join(f"{i} - {sum(len(line) for line in linecache.getlines(i))} char" for i in linecache.cache), data.argv[2:], data),
         text_mapping_complete
@@ -113,7 +96,7 @@ shell_commands_map = CommandMap({
         lambda data: text_mapping("\n".join(data.plugin_list), data.argv[2:], data),
         text_mapping_complete
     ),
-    "async": _async_command
+    "async": async_command
 }, prefix=("_._", ))
 
 @require_args(2)

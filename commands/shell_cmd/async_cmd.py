@@ -51,6 +51,6 @@ _async_commands_map = CommandMap({
 }, prefix=("_._", "async"))
 
 @require_args(3)
-def _async_command(data: Data) -> None:
+def async_command(data: Data) -> None:
     command = data.argv[2]
     _async_commands_map(command, data,f"[shell_command::_async_command]: unknown command: {command}")

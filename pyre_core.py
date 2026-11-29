@@ -19,7 +19,6 @@ from pygments.lexer import RegexLexer
 from pyre_const import SETTINGS_FILE
 
 
-
 class AsyncState:
     def __init__(self) -> None:
         self.future: dict[str, Any] = {}
