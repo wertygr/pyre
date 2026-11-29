@@ -4,7 +4,7 @@ import linecache
 from collections import deque
 from functools import partial
 
-from plugin_tools import PluginData
+
 from .shell_cmd.async_cmd import _async_command
 from .completer_utils import (
     text_mapping_complete,
