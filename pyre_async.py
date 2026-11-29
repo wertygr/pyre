@@ -121,7 +121,7 @@ def async_start(data: Data) -> None:
 
 def async_run(data: Data, plugin_name: str, module: Any) -> None:
     if not _loop_ready(data):
-        post("[async_run]: async thread is not running(use: _._ async_start)", data)
+        post("[async_run]: async thread is not running(use: _._ async start)", data)
         return
     if plugin_name in data.async_state.plugin:
         post(f"[async_run]: plugin {plugin_name} is already running", data)

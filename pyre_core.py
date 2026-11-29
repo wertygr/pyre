@@ -3,7 +3,7 @@ import traceback
 import linecache
 import threading
 from collections import deque
-from typing import Any, Callable, TextIO, Literal
+from typing import Any, Callable, TextIO, Literal, Sequence
 from types import TracebackType
 from functools import wraps
 
@@ -66,6 +66,14 @@ def set_key(data: Any, keys: list[Any], value: Any) -> None:
 
     data[keys[-1]] = value
 
+def is_dict_at_path(data: Any, path: Sequence[Any]) -> bool:
+    current = data
+    for key in path:
+        if not isinstance(current, dict) or key not in current:
+            return False
+        current = current[key]
+    return isinstance(current, dict)
+
 completer_map = {}
 class CommandMap:
     def __init__(
@@ -77,18 +85,18 @@ class CommandMap:
         self.command_map: dict[str, CommandFunc] = {}
         self.completers: dict[str, Any] = {}
         self.default_hook = default_hook
-
         for key, value in command_map.items():
             if isinstance(value, tuple):
                 func, comp = value
-                self.command_map[key] = func
                 self.completers[key] = comp
-                if prefix is not None:
-                    set_key(completer_map, (*prefix, key), comp)
             else:
-                self.command_map[key] = value
-                if prefix is not None:
-                    set_key(completer_map, (*prefix, key), None)
+                func, comp = value, None
+
+            self.command_map[key] = func
+            if prefix is not None:
+                if comp is None and is_dict_at_path(completer_map, (*prefix, key)):
+                    continue
+                set_key(completer_map, (*prefix, key), comp)
     def __call__(self, key: str, data: Data, error_message: str | None = None) -> None:
         func = self.command_map.get(key)
         if func:

@@ -2,7 +2,6 @@ import os
 import json
 
 from pyre_bottom_toolbar import bottom_toolbar
-from pyre_alias import alias_parser
 from pyre_commands import CommandCompletion
 from pyre_core import (
     NOP,
@@ -28,7 +27,7 @@ from commands.pyt import (
     pyt_exec,
 )
 from commands.sh import sh
-from pyre_pars_command import pars_command
+from pyre_pars_command import pars_command, alias_parser
 from pyre_plug_load import (
     load_plugin,
     hooks_dispatch

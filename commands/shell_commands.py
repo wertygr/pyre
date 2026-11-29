@@ -4,16 +4,18 @@ import linecache
 from collections import deque
 from functools import partial
 
-from pyre_commands import PathCompleterType
-from pyre_plug_load import unload_plugin, load_plugin, load_module
-from pyre_async import (
-    async_start,
-    async_run,
-    async_del,
-    async_stop,
-    async_status,
+from .shell_cmd.async_cmd import _async_command
+from .completer_utils import (
+    text_mapping_complete,
+    linecache_complete,
+    plugin_list_complete,
+    plugin_load_complete
 )
-from pyre_const import STUCK_AFTER, SETTINGS_FILE
+
+from pyre_commands import PathCompleterType
+from pyre_plug_load import unload_plugin, load_plugin
+
+from pyre_const import SETTINGS_FILE
 from pyre_core import (
     post,
     buffer,
@@ -81,55 +83,6 @@ def _run_script(data: Data) -> None:
     except Exception as e:
         post(e, data)
 
-@require_args(3)
-def _async_run(data: Data) -> None:
-    plugin_name = data.argv[3]
-    settings = data.settings["plugin"].get(plugin_name)
-    if not settings:
-        post(f"[shell_command::async_run]: plugin: {plugin_name} does not exist", data)
-        return
-    if plugin_name in data.async_state.plugin:
-        post(f"[shell_command::async_run]: plugin {plugin_name} is already running", data)
-        return
-    try:
-        module = data.repl_mode.get(plugin_name)
-        if module is None:
-            module = load_module(data, plugin_name)
-        if module is None:
-            post(f"[shell_command::async_run]: failed to load module: {plugin_name}", data)
-        async_run(data, plugin_name, module)
-    except Exception as e:
-        post(e, data)
-def _async_del(data: Data) -> None:
-    for i in data.argv[3:]:
-        if i not in data.async_state.plugin:
-            post(f"[shell_command::async_del]: plugin {i} is not running in async mode", data)
-            continue
-        async_del(data, i)
-def _async_ls(data: Data) -> None:
-    status = async_status(data)
-    if not status["thread"]:
-        thread = "stopped"
-    elif status["stuck"] > STUCK_AFTER:
-        thread = f"stuck({status['stuck']:.1f}s, in: {', '.join(status['plugin']) or '-'})"
-    else:
-        thread = "running"
-    rows = [f"thread: {thread}"]
-    rows.extend(f"{i} - async, queue: {status['queue'].get(i, '-')}" for i in status["plugin"])
-    text_mapping("\n".join(rows), data.argv[3:], data)
-
-_async_commands_map = CommandMap({
-    "start": async_start,
-    "stop": async_stop,
-    "ls": _async_ls,
-    "run": _async_run,
-    "del": _async_del,
-})
-
-@require_args(3)
-def _async_command(data: Data) -> None:
-    command = data.argv[2]
-    _async_commands_map(command, data,f"[shell_command::_async_command]: unknown command: {command}")
 
 shell_commands_map = CommandMap({
     "clear": lambda _: os.system("cls") if os.name == "nt" else print("\033c", end=""),
@@ -139,23 +92,27 @@ shell_commands_map = CommandMap({
         PathCompleterType(),
     ),
     "run": (_run_script, PathCompleterType()),
-    "read_vf": (_read_vf, lambda state: list(linecache.cache.keys())),
-    "del_vf": (_del_vf, lambda state: list(linecache.cache.keys())),
+    "read_vf": (_read_vf, linecache_complete),
+    "del_vf": (_del_vf, linecache_complete),
     "unload_plug": (
         lambda data: deque(map(partial(unload_plugin, data=data), data.argv[2:]), maxlen=0),
-        lambda state: state.data.plugin_list,
+        plugin_load_complete
     ),
     "critical_error": _critical_error,
     "hook_run": _hook_run,
     "load_plug": (
         lambda data: deque(map(partial(load_plugin, data), data.argv[2:]), maxlen=0),
-        lambda state: state.data.settings["plugin"].keys(),
+        plugin_list_complete
     ),
     "buffer": _buffer_command,
-    "ls_vf": lambda data: text_mapping("\n".join(f"{i} - {sum(len(line) for line in linecache.getlines(i))} char" for i in linecache.cache), data.argv[2:], data),
-    "ls_plug": (lambda data: text_mapping("\n".join(data.plugin_list), data.argv[2:], data),
-                ("copy", "silent")
-               ),
+    "ls_vf": (
+        lambda data: text_mapping("\n".join(f"{i} - {sum(len(line) for line in linecache.getlines(i))} char" for i in linecache.cache), data.argv[2:], data),
+        text_mapping_complete
+    ),
+    "ls_plug": (
+        lambda data: text_mapping("\n".join(data.plugin_list), data.argv[2:], data),
+        text_mapping_complete
+    ),
     "async": _async_command
 }, prefix=("_._", ))
 
