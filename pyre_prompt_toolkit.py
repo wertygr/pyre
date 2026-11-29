@@ -1,81 +1,15 @@
-import builtins
-import keyword
 import linecache
 
 from pyre_core import Data, post
 
 import jedi
 from prompt_toolkit.completion import(
-    NestedCompleter,
     Completion,
     DynamicCompleter,
     Completer,
     CompleteEvent
 )
 from prompt_toolkit.document import Document
-
-grammatical = {
-        **dict.fromkeys({name for name in dir(builtins) if name[0].islower()}),
-        **dict.fromkeys(keyword.kwlist),
-        **dict.fromkeys({e for e in dir(builtins) if "Error" in e or "Exception" in e})
-}
-def create_base_command(settings: dict) -> dict[str, None | dict]:
-    return {
-            "_#_": None,
-            "_pyt_": None,
-            "_pyt-exec_": None,
-            "_pyt-eval_": None,
-            "_&_": None,
-            "_?_": None,
-            "_._": {
-                "exit": None,
-                "clear": None,
-                "settings_reload": None,
-                "run": None,
-                "ls_vf": None,
-                "read_vf": None,
-                "ls_plug": None,
-                "hook_run": None,
-                "buffer": {
-                    "write": None,
-                    "write_add": None,
-                    "read": None,
-                    "clean": None,
-                },
-            },
-            "_pyt++_": {
-                "old": None
-            },
-            "_sh_": None,
-
-            **dict.fromkeys(settings["plugin"], None),
-            **dict.fromkeys(settings["alias_dict"], None),
-        }
-
-def dynamics_completer(data: Data):
-    return {
-        **dict.fromkeys(data.repl_mode, None),
-        **grammatical
-    }
-
-def completer(data: Data):
-    dynamics = dynamics_completer(data)
-
-    updated_base = create_base_command(data.settings)
-    updated_base["_pyt-exec_"] = dynamics
-    updated_base["_pyt-eval_"] = dynamics
-    updated_base["_pyt_"]      = dynamics
-    updated_base["_._"]["read_vf"] = dict.fromkeys(linecache.cache, None)
-    updated_base["_._"]["unload_plug"] =dict.fromkeys(data.plugin_list, None)
-
-    fallback_keys = data.repl_mode if isinstance(data.repl_mode, (list, tuple, set)) else []
-    modes_and_dynamics = dict.fromkeys(fallback_keys, None)
-    modes_and_dynamics.update(dynamics)
-    updated_base["_?_"] = modes_and_dynamics
-
-    dynamic_dict = updated_base
-
-    return NestedCompleter.from_nested_dict(dynamic_dict)
 
 def completer_5(data: Data) -> str:
     text = ""
