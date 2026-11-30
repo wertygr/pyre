@@ -1,6 +1,6 @@
 **bindings:**
 
-Key bindings are configured in the [pyre_bindings.py](../../pyre_bindings.py) file.\
+Key bindings are configured in the [pyre_bindings.py](../../prompt_toolkit_integration/bindings.py) file.\
 The same `KeyBindings` object is used by the main REPL and by the multiline editor [\_pyt++\_](../commands/pyt_pp.md).
 
 <details> <summary> current bindings </summary>

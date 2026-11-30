@@ -3,8 +3,8 @@ import types
 import datetime
 from typing import Literal
 
-from pyre_prompt_toolkit import make_jedi_completer
-from pyre_bottom_toolbar import bottom_toolbar
+from prompt_toolkit_integration.completer.jedi import make_jedi_completer
+from prompt_toolkit_integration.bottom_toolbar import bottom_toolbar
 from pyre_core import (
     post,
     buffer,
@@ -17,7 +17,7 @@ from pyre_core import (
 )
 from pyre_const import PYT_SAVE, PYT_CACHE
 
-from pyre_bindings import bindings
+from prompt_toolkit_integration.bindings import bindings
 from prompt_toolkit import PromptSession
 
 from prompt_toolkit.lexers import PygmentsLexer

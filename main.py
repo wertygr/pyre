@@ -1,8 +1,9 @@
 import os
 import json
 
-from pyre_bottom_toolbar import bottom_toolbar
-from pyre_commands import CommandCompletion
+from prompt_toolkit_integration.bottom_toolbar import bottom_toolbar
+from prompt_toolkit_integration.prompt import prompt as repl_prompt
+from prompt_toolkit_integration.completer.commands.completer import CommandCompletion
 from pyre_core import (
     NOP,
     pft,
@@ -19,7 +20,7 @@ from pyre_core import (
 )
 from commands.shell_commands import shell_command
 from commands.source_code import source_code
-from commands.completer_utils import text_mapping_complete, dynamics_completer
+from prompt_toolkit_integration.completer.commands.completer_utils import text_mapping_complete, dynamics_completer
 from commands.pyt import (
     pyt,
     pyt_pp,
@@ -38,10 +39,10 @@ from pyre_const import (
     FILE_HISTORY,
     SETTINGS_FILE,
 )
-from pyre_bindings import bindings
+from prompt_toolkit_integration.bindings import bindings
 from prompt_toolkit import PromptSession
 from prompt_toolkit.styles import Style
-from pyre_commands import PositionCompleterType
+from prompt_toolkit_integration.completer.commands.completer_type import PositionCompleterType
 #_________________________________________________________________________________________________
 
 from prompt_toolkit.history import FileHistory
@@ -141,6 +142,7 @@ def initialisation() -> Data:
 
 def repl_cycle(data: Data) -> None:
     toolbar = lambda: bottom_toolbar(data)
+    prompt = lambda: repl_prompt(data)
     session = PromptSession(
         history=FileHistory(FILE_HISTORY),
         include_default_pygments_style=False,
@@ -151,8 +153,7 @@ def repl_cycle(data: Data) -> None:
     while True:
         try:
             data.command = session.prompt(
-                data.settings["prompt"],
-                # completer=DynamicCompleter(lambda: completer(data)) if data.settings["completer"] else None,
+                prompt,
                 completer=data.command_completer if data.settings["completer"] else None,
                 multiline=data.settings["multiline"],
                 lexer=PygmentsLexer(data.lexer),

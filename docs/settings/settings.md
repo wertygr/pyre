@@ -28,7 +28,6 @@ The settings are located in the file: "./.pyre_settings.json"(parsing for std li
         "Name.Class": "#cccccc"
     },
     "line_name_format": "{line_number:>{width}} |",
-    "prompt": ">>> ",
     "plugin": {},
     "separator": true,
     "repl_mode": "globals",
@@ -60,7 +59,6 @@ The settings are located in the file: "./.pyre_settings.json"(parsing for std li
 
 | name                                                    | type |                                                                                                                            description |
 |:--------------------------------------------------------|:----:|---------------------------------------------------------------------------------------------------------------------------------------:|
-| prompt                                                  | str  |                                                                                                                                 prompt |
 | color                                                   | dict | syntax highlighting([format prompt-toolkit](https://python-prompt-toolkit.readthedocs.io/en/stable/pages/advanced_topics/styling.html) |
 | line_name_format                                        | str  |                                                                                                 format number line in multiline editor |
 | shlex                                                   | bool |                                                          use [shlex](https://docs.python.org/3/library/shlex.html) for command parsing |

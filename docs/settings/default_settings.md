@@ -14,7 +14,6 @@ DEFAULT_SETTINGS = {
     "alias_globals": False,
     "bottom_toolbar": False,
     "shell_container": False,
-    "prompt": ">>> ",
     "repl_mode": "locals",
     "line_name_format": "{line_number} |"
 }

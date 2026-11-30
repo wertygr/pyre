@@ -1,18 +1,11 @@
-from typing import Any, Iterable
-
+from typing import Iterable
+from .completer_type import PositionCompleterType, PathCompleterType
 from prompt_toolkit.document import Document
 
 from pyre_core import Data, post
 from pyre_pars_command import pars_command
 
 from prompt_toolkit.completion import Completer, Completion, PathCompleter
-
-class PathCompleterType: ...
-
-class PositionCompleterType:
-    def __init__(self, pos: set[int], body: Any) -> None:
-        self.pos = pos
-        self.body = body
 
 import pyre_core
 
@@ -112,5 +105,3 @@ class CommandCompletion(Completer):
 
         arg_index = len(current_cmd)
         yield from self._resolve_node(node, arg_index, current_word, document, complete_event)
-
-

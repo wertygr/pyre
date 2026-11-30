@@ -3,7 +3,7 @@ from pyre_core import Data, require_args, post, text_mapping, CommandMap
 from pyre_plug_load import load_module
 from pyre_async import async_status, async_run, async_del, async_start, async_stop
 
-from ..completer_utils import plugin_list_complete, async_plugin_load
+from prompt_toolkit_integration.completer.commands.completer_utils import plugin_list_complete, async_plugin_load
 
 @require_args(3)
 def _async_run(data: Data) -> None:

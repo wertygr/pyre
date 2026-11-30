@@ -11,7 +11,7 @@ from prompt_toolkit.completion import(
 )
 from prompt_toolkit.document import Document
 
-def completer_5(data: Data) -> str:
+def get_full_history(data: Data) -> str:
     text = ""
     for i in range(data._repl_cache_id + 1):
         f_name = f"<py_repl_{i}>"
@@ -21,7 +21,7 @@ def completer_5(data: Data) -> str:
     return text
 
 def jedi_completer(document: Document, complete_event: CompleteEvent, data: Data):
-    history_text = completer_5(data)
+    history_text = get_full_history(data)
     current_text = document.text
 
     full_code = history_text + current_text

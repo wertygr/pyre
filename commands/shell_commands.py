@@ -6,14 +6,14 @@ from functools import partial
 
 from .shell_cmd.async_cmd import async_command
 from .shell_cmd.buffer import buffer_command
-from .completer_utils import (
+from prompt_toolkit_integration.completer.commands.completer_utils import (
     text_mapping_complete,
     linecache_complete,
     plugin_list_complete,
     plugin_load_complete
 )
 
-from pyre_commands import PathCompleterType
+from prompt_toolkit_integration.completer.commands.completer_type import PathCompleterType
 from pyre_plug_load import unload_plugin, load_plugin
 
 from pyre_core import (
