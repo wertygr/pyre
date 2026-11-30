@@ -2,6 +2,7 @@ The destructor is a function designed to clean up imported modules and the ["plu
 While the plugin is not required to implement it, doing so is necessary for a complete and proper unload and to support hot reloading.
 The loader automatically calls this function during unloading.
 
+If the destructor is not implemented then base_destructor is called.
 <details> <summary> example: </summary>
 
 ```python
@@ -52,16 +53,16 @@ main.py:
 
 ```python
 import sys
-from plugin_tools.plugin_types import (PluginApi, CommandContext)
+from plugins.plugin_tools.plugin_types import (PluginApi, CommandContext)
+from plugins.plugin_tools.lib.base import base_destructor
 from plugins.example_plugin.utils import ...
 
 PLUGIN_NAME = "example_plugin"
 
 def destructor(plugin_space) -> None:
-    modules = ["plugins.example_plugin.utils"]
-    for it in modules:
-        sys.modules.pop(it, None)
+    print("destructor called") 
     plugin_space.pop(PLUGIN_NAME, None)
+    base_destructor(__package__) 
 
 def main(api: PluginApi, command_context: CommandContext, plugin_space: dict):
     ...
