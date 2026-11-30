@@ -170,18 +170,29 @@ def traceback_format(e: TracebackType|BaseException|str) -> str:
         e = "".join(traceback.format_exception(type(e), e, e.__traceback__))
     return e
 
-def post(e: TracebackType|BaseException|str, data: Data, use_hook: bool = True) -> None:
+
+def post(e: TracebackType | BaseException | str, data: Data, use_hook: bool = True) -> None:
     is_recursion = isinstance(e, RecursionError)
+    old_limit = sys.getrecursionlimit()
+
     if is_recursion:
-        sys.setrecursionlimit(sys.getrecursionlimit() + 50)
-    e = traceback_format(e)
-    if is_recursion:
-        sys.setrecursionlimit(sys.getrecursionlimit() - 50)
-    data.last_error = e
-    if use_hook:
-        hooks_dispatch = data.api.get("hook_dispatch", NOP)
-        hooks_dispatch(data, "post", {"err": str(e)})
-    pft(e, data, use_hook=use_hook)
+        sys.setrecursionlimit(old_limit + 100)
+        use_hook = False
+    try:
+        formatted_err = traceback_format(e)
+        data.last_error = formatted_err
+
+        if use_hook:
+            hooks_dispatch = data.api.get("hook_dispatch", NOP)
+            hooks_dispatch(data, "post", {"err": str(formatted_err)})
+
+        pft(formatted_err, data, use_hook=use_hook)
+    finally:
+        if is_recursion:
+            try:
+                sys.setrecursionlimit(old_limit)
+            except RecursionError:
+                pass
 
 def str_is_int(string: str) -> bool:
     if not string:

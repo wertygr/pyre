@@ -4,7 +4,7 @@ import sys
 from types import ModuleType
 from typing import Any, Callable
 
-from plugins.plugin_tools.lib.base import PluginExit
+from plugins.plugin_tools.lib.base import PluginExit, base_destructor
 
 from pyre_async import async_del
 from pyre_core import (
@@ -31,6 +31,8 @@ def _destructor_call(module: ModuleType|None, data: Data) -> None:
             ...
         except Exception as e:
             post(e, data)
+    else:
+        base_destructor(getattr(module, "__package__", None))
 
 def _plugin_cache_load(plugin: str, plugin_settings: dict, data: Data) -> ModuleType:
     script_dir = os.path.dirname(os.path.abspath(__file__))

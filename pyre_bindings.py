@@ -10,3 +10,17 @@ def _(event):
 @bindings.add("c-w")
 def _(event):
     unix_word_rubout(event)
+
+@bindings.add("c-left")
+def move_word_left(event):
+    buff = event.app.current_buffer
+    pos = buff.document.find_previous_word_beginning()
+    if pos:
+        buff.cursor_position += pos
+
+@bindings.add("c-right")
+def move_word_right(event):
+    buff = event.app.current_buffer
+    pos = buff.document.find_next_word_ending()
+    if pos:
+        buff.cursor_position += pos
