@@ -19,7 +19,7 @@ _buffer_commands_map = CommandMap({
     "write": lambda data: _write_modes("write", data),
     "write_add": lambda data: _write_modes("write_add",data),
     "clean": lambda data: buffer(data,"write", "")
-}, prefix=("_._", "buffer"))
+}, prefix=(".", "buffer"))
 
 @require_args(3)
 def buffer_command(data: Data) -> None:

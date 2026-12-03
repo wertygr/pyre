@@ -1,4 +1,5 @@
 from typing import Iterable
+
 from .completer_type import PositionCompleterType, PathCompleterType
 from prompt_toolkit.document import Document
 
@@ -94,7 +95,14 @@ class CommandCompletion(Completer):
                 current_word = tokens_before_cursor.pop() if tokens_before_cursor else ""
                 current_cmd = tokens_before_cursor
 
-        node = core.command.completer_map
+        plugins = self.data.settings["plugin"].keys()
+        aliases = self.data.settings["alias_dict"]
+
+        node = {
+            **core.command.completer_map,
+            ** dict.fromkeys(plugins),
+            ** dict.fromkeys(i for i in aliases.keys() if aliases[i].get("position", None) == None or len(current_cmd) in aliases[i].get("position", {})),
+        }
         for token in current_cmd:
             if isinstance(node, dict) and token in node:
                 node = node[token]

@@ -6,7 +6,7 @@ from pyre_async import async_status, async_run, async_del, async_start, async_st
 
 from prompt_toolkit_integration.completer.commands.completer_utils import plugin_list_complete, async_plugin_load
 
-@require_args(3)
+@require_args(4)
 def _async_run(data: Data) -> None:
     plugin_name = data.argv[3]
     settings = data.settings["plugin"].get(plugin_name)
@@ -22,6 +22,7 @@ def _async_run(data: Data) -> None:
             module = load_module(data, plugin_name)
         if module is None:
             post(f"[shell_command::async_run]: failed to load module: {plugin_name}", data)
+            return
         async_run(data, plugin_name, module)
     except Exception as e:
         post(e, data)
@@ -49,7 +50,7 @@ _async_commands_map = CommandMap({
     "ls": _async_ls,
     "run": (_async_run, plugin_list_complete),
     "del": (_async_del, async_plugin_load),
-}, prefix=("_._", "async"))
+}, prefix=(".", "async"))
 
 @require_args(3)
 def async_command(data: Data) -> None:

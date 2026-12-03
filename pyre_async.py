@@ -15,6 +15,7 @@ from pyre_const import (
     STOP_TIMEOUT,
     BEAT_INTERVAL,
 )
+from types import ModuleType
 
 T = TypeVar("T")
 
@@ -119,9 +120,9 @@ def async_start(data: Data) -> None:
     data.async_state.thread = threading.Thread(target=_loop_run, args=(data,), name="pyre-async", daemon=True)
     data.async_state.thread.start()
 
-def async_run(data: Data, plugin_name: str, module: Any) -> None:
+def async_run(data: Data, plugin_name: str, module: ModuleType) -> None:
     if not _loop_ready(data):
-        post("[async_run]: async thread is not running(use: _._ async start)", data)
+        post("[async_run]: async thread is not running(use: '. async start')", data)
         return
     if plugin_name in data.async_state.plugin:
         post(f"[async_run]: plugin {plugin_name} is already running", data)
@@ -137,7 +138,7 @@ def async_run(data: Data, plugin_name: str, module: Any) -> None:
 
     def submit() -> None:
         coroutine = async_main(
-            api=data.api if data.settings.get("plugin", {}).get(plugin_name, {}).get("api", False) else {},
+            api=data.api if data.settings["plugin"].get(plugin_name, {}).get("api", False) else {},
             plugin_space=data.plugin_space,
         )
         if data.async_state.plugin.get(plugin_name) is not future:

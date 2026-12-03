@@ -64,11 +64,14 @@ def search_plugin(data: Data) -> None:
 dispatcher_commands = CommandMap({
     "_pyt-eval_": (pyt_eval, lambda state: dynamics_completer(state.data)),
     "_pyt-exec_": pyt_exec,
-    "_pyt++_": pyt_pp,
+    "_pyt++_": (
+        pyt_pp,
+        ("old", "save", "copy", "paste", "not_exec", "not_cache", "eval", "exec")
+    ),
     "_pyt_": pyt,
-    "_._": shell_command,
-    "_sh_": sh,
-    "_?_": (
+    ".": shell_command,
+    "sh": sh,
+    "?": (
         source_code,
         (
             lambda state: PositionCompleterType({1}, state.data.repl_mode.keys()),
@@ -76,7 +79,7 @@ dispatcher_commands = CommandMap({
         )
     ),
     "&&": NOP,
-    "_#_": NOP,
+    "#": NOP,
 }, default_hook=search_plugin, prefix=())
 
 def dispatcher(data: Data) -> None:

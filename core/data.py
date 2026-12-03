@@ -1,4 +1,5 @@
 import threading
+from asyncio import AbstractEventLoop, Task, futures
 from typing import Any
 
 from plugins.plugin_tools import PluginData
@@ -13,12 +14,12 @@ from pyre_const import SETTINGS_FILE
 class AsyncState:
     def __init__(self) -> None:
         self.future: dict[str, Any] = {}
-        self.task: dict[str, Any] = {}
+        self.task: dict[str, Task] = {}
         self.started: dict[str, float] = {}
         self.beat: float = 0.0
-        self.loop: Any = None
+        self.loop: None|AbstractEventLoop = None
         self.thread: threading.Thread | None = None
-        self.plugin: dict[str, Any] = {}
+        self.plugin: dict[str, futures.Future] = {}
 
 class Data(PluginData):
     def __init__(self) -> None:

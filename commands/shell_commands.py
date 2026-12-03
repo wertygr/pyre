@@ -13,7 +13,7 @@ from prompt_toolkit_integration.completer.commands.completer_utils import (
     plugin_load_complete
 )
 
-from prompt_toolkit_integration.completer.commands.completer_type import PathCompleterType
+from prompt_toolkit_integration.completer.commands.completer_type import PathCompleterType, PositionCompleterType
 from pyre_plug_load import unload_plugin, load_plugin
 
 from core.core import (
@@ -74,7 +74,7 @@ shell_commands_map = CommandMap({
     "exit": lambda _: sys.exit(0),
     "settings_reload": (
         lambda data: data.api["settings_load"](data, data.settings_file if data.argc < 3 else data.argv[2]),
-        PathCompleterType(),
+        PositionCompleterType({2}, PathCompleterType()),
     ),
     "run": (_run_script, PathCompleterType()),
     "read_vf": (_read_vf, linecache_complete),
@@ -99,7 +99,7 @@ shell_commands_map = CommandMap({
         text_mapping_complete
     ),
     "async": async_command
-}, prefix=("_._", ))
+}, prefix=(".", ))
 
 @require_args(2)
 def shell_command(data: Data) -> None:
