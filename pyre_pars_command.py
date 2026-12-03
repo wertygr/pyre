@@ -1,9 +1,9 @@
 import re
 import shlex
 
-from pyre_core import Data, post
+from core.core import Data, post
 
-from pyre_core import str_is_int
+from core.core import str_is_int
 
 def _alias_position_validate(alias_position: int, alias_settings: dict) -> bool:
     position =  alias_settings.get("position", None)

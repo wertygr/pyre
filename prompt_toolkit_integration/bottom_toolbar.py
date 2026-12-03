@@ -1,6 +1,6 @@
 from prompt_toolkit.enums import EditingMode
 from prompt_toolkit.application.current import get_app
-from pyre_core import Data
+from core.core import Data
 
 def bottom_toolbar(_: Data) -> str:
     app = get_app()

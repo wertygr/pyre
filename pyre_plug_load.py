@@ -7,7 +7,7 @@ from typing import Any, Callable
 from plugins.plugin_tools.lib.base import PluginExit, base_destructor
 
 from pyre_async import async_del
-from pyre_core import (
+from core.core import (
     Data,
     post,
 )

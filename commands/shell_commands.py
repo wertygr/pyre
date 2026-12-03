@@ -16,9 +16,11 @@ from prompt_toolkit_integration.completer.commands.completer_utils import (
 from prompt_toolkit_integration.completer.commands.completer_type import PathCompleterType
 from pyre_plug_load import unload_plugin, load_plugin
 
-from pyre_core import (
+from core.core import (
     post,
     Data,
+)
+from core.command import (
     require_args,
     text_mapping,
     CommandMap

@@ -7,7 +7,7 @@ from typing import Any, TypeVar
 
 from plugins.plugin_tools.lib.base import PluginExit
 
-from pyre_core import (
+from core.core import (
     Data,
     post,
 )

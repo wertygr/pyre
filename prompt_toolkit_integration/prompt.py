@@ -1,4 +1,4 @@
-from pyre_core import Data
+from core.core import Data
 
 def prompt(data: Data) -> str:
     return ">>> "

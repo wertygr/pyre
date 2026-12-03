@@ -5,16 +5,16 @@ from typing import Literal
 
 from prompt_toolkit_integration.completer.jedi import make_jedi_completer
 from prompt_toolkit_integration.bottom_toolbar import bottom_toolbar
-from pyre_core import (
+from prompt_toolkit_integration.line_num import line_num
+from core.core import (
     post,
     buffer,
     Data,
-    line_num,
     register_repl_source,
     pft,
     traceback_format,
-    flag_mapping,
 )
+from core.command import flag_mapping
 from pyre_const import PYT_SAVE, PYT_CACHE
 
 from prompt_toolkit_integration.bindings import bindings
@@ -108,13 +108,13 @@ def editor(data: Data) -> None:
     toolbar = lambda: bottom_toolbar(data)
     try:
         data._pyt_plus_old_text = edit_session.prompt(
-            line_num(0, 0, 0, data.settings["line_name_format"]),
+            line_num(0, 0, 0),
             default=data._pyt_plus_old_text,
             completer=make_jedi_completer(data) if (not "no_jedi" in data.argv) and (data.settings["completer"]) else None,
             lexer=PygmentsLexer(data.lexer),
             style=data.pt_style,
             multiline=True,
-            prompt_continuation=lambda w, h, s: line_num(w, h, s, data.settings["line_name_format"]),
+            prompt_continuation=line_num,
             vi_mode=data.settings["vi_mode"],
             mouse_support=data.settings["mouse_support"],
             bottom_toolbar=toolbar if data.settings["bottom_toolbar"] else None,

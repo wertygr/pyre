@@ -1,18 +1,20 @@
 import os
 import json
 
+from prompt_toolkit_integration.line_num import line_num
 from prompt_toolkit_integration.bottom_toolbar import bottom_toolbar
 from prompt_toolkit_integration.prompt import prompt as repl_prompt
 from prompt_toolkit_integration.completer.commands.completer import CommandCompletion
-from pyre_core import (
+from core.core import (
     NOP,
     pft,
     post,
     register_repl_source,
     buffer,
     Data,
-    line_num,
     traceback_format,
+)
+from core.command import (
     flag_mapping,
     reverse_search_flag,
     require_args,
@@ -75,7 +77,7 @@ dispatcher_commands = CommandMap({
     ),
     "&&": NOP,
     "_#_": NOP,
-}, search_plugin, prefix=())
+}, default_hook=search_plugin, prefix=())
 
 def dispatcher(data: Data) -> None:
     data.postfix = " ".join(data.argv[1:])
@@ -158,7 +160,7 @@ def repl_cycle(data: Data) -> None:
                 multiline=data.settings["multiline"],
                 lexer=PygmentsLexer(data.lexer),
                 style=data.pt_style,
-                prompt_continuation=lambda w, h, s: line_num(w, h, s, data.settings["line_name_format"]),
+                prompt_continuation=line_num,
                 vi_mode=data.settings["vi_mode"],
                 mouse_support=data.settings["mouse_support"],
                 bottom_toolbar=toolbar if data.settings["bottom_toolbar"] else None,

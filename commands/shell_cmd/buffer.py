@@ -1,8 +1,10 @@
-from pyre_core import (
+from core.core import (
     post,
     buffer,
     Data,
     pft,
+)
+from core.command import (
     require_args,
     CommandMap
 )

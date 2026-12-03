@@ -2,7 +2,7 @@ import builtins
 import keyword
 import linecache
 
-from pyre_core import Data
+from core.core import Data
 
 _grammatical = {
     **dict.fromkeys({name for name in dir(builtins) if name[0].islower()}),

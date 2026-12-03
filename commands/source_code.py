@@ -1,11 +1,12 @@
-from pyre_core import (
+from core.core import (
     post,
     Data,
+)
+from core.command import (
     require_args,
     reverse_search_flag,
     text_mapping,
 )
-
 from commands._pyre_inspect import get_source_code, PyreInspectError
 
 @require_args(2)

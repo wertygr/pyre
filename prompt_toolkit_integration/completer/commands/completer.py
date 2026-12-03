@@ -2,12 +2,12 @@ from typing import Iterable
 from .completer_type import PositionCompleterType, PathCompleterType
 from prompt_toolkit.document import Document
 
-from pyre_core import Data, post
+from core.core import Data, post
 from pyre_pars_command import pars_command
 
 from prompt_toolkit.completion import Completer, Completion, PathCompleter
 
-import pyre_core
+import core.command
 
 class CompleteState:
     def __init__(self, data: Data, document: Document, complete_event, path_complete) -> None:
@@ -94,7 +94,7 @@ class CommandCompletion(Completer):
                 current_word = tokens_before_cursor.pop() if tokens_before_cursor else ""
                 current_cmd = tokens_before_cursor
 
-        node = pyre_core.completer_map
+        node = core.command.completer_map
         for token in current_cmd:
             if isinstance(node, dict) and token in node:
                 node = node[token]

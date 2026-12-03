@@ -1,6 +1,6 @@
 import linecache
 
-from pyre_core import Data, post
+from core.core import Data, post
 
 import jedi
 from prompt_toolkit.completion import(

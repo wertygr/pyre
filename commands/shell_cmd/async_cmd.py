@@ -1,5 +1,6 @@
 from pyre_const import STUCK_AFTER
-from pyre_core import Data, require_args, post, text_mapping, CommandMap
+from core.core import Data, post
+from core.command import require_args, text_mapping, CommandMap
 from pyre_plug_load import load_module
 from pyre_async import async_status, async_run, async_del, async_start, async_stop
 

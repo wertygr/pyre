@@ -1,6 +1,6 @@
 import subprocess
 
-from pyre_core import (
+from core.core import (
     post,
     Data,
 )
