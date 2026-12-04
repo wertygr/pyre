@@ -10,6 +10,7 @@ STUCK_AFTER = 3.0
 
 DEFAULT_SETTINGS: dict[str, bool|dict|str] = {
     "color": {},
+    "style": {},
     "plugin": {},
     "alias_dict": {},
     "posix": False,

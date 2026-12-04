@@ -43,8 +43,8 @@ from pyre_const import (
 )
 from prompt_toolkit_integration.bindings import bindings
 from prompt_toolkit import PromptSession
-from prompt_toolkit.styles import Style
-from prompt_toolkit_integration.completer.commands.completer_type import PositionCompleterType
+from prompt_toolkit.styles import Style, merge_styles
+from prompt_toolkit_integration.completer.commands.completer_type import PositionCompleterType, SliceCompleterType
 #_________________________________________________________________________________________________
 
 from prompt_toolkit.history import FileHistory
@@ -75,7 +75,8 @@ dispatcher_commands = CommandMap({
         source_code,
         (
             lambda state: PositionCompleterType({1}, state.data.repl_mode.keys()),
-            PositionCompleterType({2}, ("code", "dis", "ast", "info", "closure", "signature", *text_mapping_complete)),
+            PositionCompleterType({2}, ("code", "dis", "ast", "info", "closure", "signature")),
+            PositionCompleterType(SliceCompleterType(3), text_mapping_complete),
         )
     ),
     "&&": NOP,
@@ -108,13 +109,16 @@ def settings_load(data: Data, file: str = SETTINGS_FILE) -> None:
     data.settings = settings
 
     try:
-        data.pt_style = style_from_pygments_dict({
+        pygments_style = style_from_pygments_dict({
             string_to_tokentype(key): value
             for key, value in settings["color"].items()
         })
+        pt_style = Style.from_dict(settings["style"])
     except (ValueError, AttributeError) as e:
-        data.pt_style = Style([])
+        pygments_style = Style([])
+        pt_style = Style([])
         post(e, data)
+    data.pt_style = merge_styles([pygments_style, pt_style])
 
 def initialisation() -> Data:
     data = Data()

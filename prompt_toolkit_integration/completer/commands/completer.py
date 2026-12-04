@@ -26,7 +26,7 @@ class CommandCompletion(Completer):
             return
 
         if isinstance(node, PositionCompleterType):
-            if arg_index in node.pos:
+            if node.validate(arg_index):
                 yield from self._resolve_node(
                     node.body, arg_index, current_word, document, complete_event
                 )

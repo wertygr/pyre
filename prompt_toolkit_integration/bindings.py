@@ -25,6 +25,6 @@ def _(event):
     if pos:
         buff.cursor_position += pos
 
-@bindings.add("escape", "enter")
+@bindings.add("c-j")
 def _(event):
     event.current_buffer.insert_text("\n")
