@@ -13,7 +13,7 @@ from pyre_const import SETTINGS_FILE
 
 class PromptObject:
     def __init__(self) -> None:
-        self.notifications = []
+        self.notifications: list[str] = []
 
 class AsyncState:
     def __init__(self) -> None:

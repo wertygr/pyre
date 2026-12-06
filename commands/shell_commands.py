@@ -6,6 +6,7 @@ from functools import partial
 
 from .shell_cmd.async_cmd import async_command
 from .shell_cmd.buffer import buffer_command
+from .shell_cmd.notifications_cmd import notifications_cmd
 from prompt_toolkit_integration.completer.commands.completer_utils import (
     text_mapping_complete,
     linecache_complete,
@@ -98,7 +99,8 @@ shell_commands_map = CommandMap({
         lambda data: text_mapping("\n".join(data.plugin_list), data.argv[2:], data),
         text_mapping_complete
     ),
-    "async": async_command
+    "async": async_command,
+    "notifications": notifications_cmd
 }, prefix=(".", ))
 
 @require_args(2)
