@@ -99,9 +99,9 @@ class Settings(TypedDict, total=True):
     alias_globals: bool
     bottom_toolbar: bool
     shell_container: bool
-    prompt: str
+    notifications: bool
     repl_mode: str
-    line_name_format: str
+    style: dict[str, str]
 
 class PluginAsyncState(Protocol):
     future: dict[str, Any] = {}

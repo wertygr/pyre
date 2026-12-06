@@ -4,6 +4,7 @@ import shlex
 from core.core import Data, post
 
 from core.core import str_is_int
+from prompt_toolkit_integration.notifications import add_notification
 
 def _alias_position_validate(alias_position: int, alias_settings: dict) -> bool:
     position =  alias_settings.get("position", None)
@@ -150,6 +151,8 @@ def pars_command(data: Data, final_pars: bool = True, text: str = "") -> list[Co
     except ValueError as e:
         if final_pars:
             post(e, data)
+        else:
+            add_notification(data, str(e))
         return []
 
     if not tokens:

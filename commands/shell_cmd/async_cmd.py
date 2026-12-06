@@ -5,7 +5,7 @@ from pyre_plug_load import load_module
 from pyre_async import async_status, async_run, async_del, async_start, async_stop
 
 from prompt_toolkit_integration.completer.commands.completer_utils import plugin_list_complete, async_plugin_load
-
+from prompt_toolkit_integration.notifications import add_notification
 @require_args(4)
 def _async_run(data: Data) -> None:
     plugin_name = data.argv[3]
@@ -48,7 +48,7 @@ _async_commands_map = CommandMap({
     "start": async_start,
     "stop": async_stop,
     "ls": _async_ls,
-    "run": (_async_run, lambda state: plugin_list_complete(state) if async_status(state.data)["thread"] else None),
+    "run": (_async_run, lambda state: plugin_list_complete(state) if async_status(state.data)["thread"] else add_notification(state.data, "async thread is not running(use: '. async start')")),
     "del": (_async_del, async_plugin_load),
 }, prefix=(".", "async"))
 

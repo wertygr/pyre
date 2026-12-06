@@ -11,6 +11,10 @@ from pygments.lexer import RegexLexer
 
 from pyre_const import SETTINGS_FILE
 
+class PromptObject:
+    def __init__(self) -> None:
+        self.notifications = []
+
 class AsyncState:
     def __init__(self) -> None:
         self.future: dict[str, Any] = {}
@@ -44,3 +48,4 @@ class Data(PluginData):
         self._buffer: str = ""
         self.async_state: AsyncState = AsyncState()
         self.command_completer = None
+        self.prompt = PromptObject()
