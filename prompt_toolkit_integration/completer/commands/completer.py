@@ -95,7 +95,7 @@ class CommandCompletion(Completer):
                 current_word = tokens_before_cursor.pop() if tokens_before_cursor else ""
                 current_cmd = tokens_before_cursor
 
-        plugins = self.data.settings["plugin"].keys()
+        plugins = [i for i in self.data.settings["plugin"] if i not in core.command.completer_map]
         aliases = self.data.settings["alias_dict"]
 
         node = {

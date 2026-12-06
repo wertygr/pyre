@@ -48,7 +48,7 @@ _async_commands_map = CommandMap({
     "start": async_start,
     "stop": async_stop,
     "ls": _async_ls,
-    "run": (_async_run, plugin_list_complete),
+    "run": (_async_run, lambda state: plugin_list_complete(state) if async_status(state.data)["thread"] else None),
     "del": (_async_del, async_plugin_load),
 }, prefix=(".", "async"))
 

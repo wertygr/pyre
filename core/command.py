@@ -55,6 +55,10 @@ def is_dict_at_path(data: Any, path: Sequence[Any]) -> bool:
     return isinstance(current, dict)
 
 completer_map = {}
+
+def register_completer(c_map: dict[str, Any], prefix: tuple[str, ...]) -> None:
+    set_key(completer_map, prefix, c_map)
+
 class CommandMap:
     def __init__(
         self,
@@ -63,20 +67,17 @@ class CommandMap:
         prefix: tuple[str, ...] | None = None,
     ) -> None:
         self.command_map: dict[str, CommandFunc] = {}
-        self.completers: dict[str, Any] = {}
         self.default_hook = default_hook
         for key, value in command_map.items():
             if isinstance(value, tuple):
                 func, comp = value
-                self.completers[key] = comp
             else:
                 func, comp = value, None
-
             self.command_map[key] = func
             if prefix is not None:
                 if comp is None and is_dict_at_path(completer_map, (*prefix, key)):
                     continue
-                set_key(completer_map, (*prefix, key), comp)
+                register_completer(comp, (*prefix, key))
     def __call__(self, key: str, data: Data, error_message: str | None = None) -> None:
         func = self.command_map.get(key)
         if func:
